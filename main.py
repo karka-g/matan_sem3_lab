@@ -5,7 +5,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-os.makedirs("figures", exist_ok=True)   # <-- гарантирует наличие папки
+os.makedirs("figures", exist_ok=True)
 
 print("Python:", sys.version.split()[0])
 print("NumPy:", np.__version__)

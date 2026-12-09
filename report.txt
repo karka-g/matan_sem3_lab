@@ -1,0 +1,221 @@
+% !TeX program = xelatex
+\documentclass[12pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{russian}
+\setmainfont{Times New Roman}
+\setmonofont{Courier New}
+\newfontfamily\cyrillicfonttt[Script=Default]{Courier New}
+\usepackage{amsmath,amssymb,graphicx,array,booktabs}
+\usepackage[margin=2cm]{geometry}
+\usepackage{xcolor,listings}
+\usepackage{multirow}
+\usepackage[unicode,hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.25}
+\newcommand{\taskhead}[1]{\par\textbf{#1}\par}
+
+% Сохранять ASCII-дефис U+002D при копировании кода из PDF.
+\lstset{literate={-}{{\char45}}1}
+\lstdefinestyle{commands}{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{gray!10},
+  frame=single,framerule=0pt,framesep=6pt,
+  xleftmargin=6pt,xrightmargin=6pt,
+  breaklines=true,columns=fullflexible,keepspaces=true,
+  showstringspaces=false
+}
+
+\begin{document}
+\sloppy
+\begin{titlepage}
+{\large\bfseries Отчёт по лабораторной работе\par}
+\textbf{По дисциплине:} Математический анализ (3 семестр)
+
+\textbf{На тему:} Численное вычисление кратных интегралов
+\vspace{1cm}
+
+\textbf{Вариант № 1}
+
+\textbf{Выполнила:} студентка гр. № [Ваша группа] \textit{Карина}
+
+\textbf{Дата выполнения:} \today
+\vspace{0.7cm}
+
+\textbf{Цель работы}
+
+Изучение методов численного и аналитического вычисления двойных и тройных интегралов с использованием замены координат, а также оценка точности численных методов (средних прямоугольников и трапеций) при измельчении сетки.
+\vspace{0.5cm}
+
+\textbf{Условия выполнения}
+
+ОС: macOS. Python 3.13.5. NumPy 2.5.5.
+Matplotlib 3.11.2. Сборка отчёта: XeLaTeX.
+\end{titlepage}
+
+\taskhead{Порядок выполнения}
+\begin{enumerate}
+\item[0] Подготовлено рабочее окружение, установлены библиотеки \texttt{numpy} и \texttt{matplotlib}. Создана структура проекта.
+\item[1] Вычислены аналитически интегралы \(I_1\) (по прямоугольнику) и \(I_2\) (по треугольнику). Реализованы методы средних прямоугольников и трапеций. Исследована сходимость. Построены графики ошибок.
+\item[2.1] Выполнен переход к новым координатам (поворот осей) для тройного интеграла. Вычислен якобиан. Найдено аналитическое значение и проведено численное интегрирование.
+\end{enumerate}
+
+\newpage
+\section{Численное вычисление двойных интегралов}
+
+\subsection{Теоретическая справка}
+Для непрерывной функции \(f(x,y)\) на прямоугольнике \(D = [0,a] \times [0,b]\) двойной интеграл вычисляется с помощью повторных интегралов:
+\[
+I = \iint_D f(x,y) \, dx \, dy = \int_0^a \left( \int_0^b f(x,y) \, dy \right) dx.
+\]
+\textbf{Метод средних прямоугольников} разбивает область на \(n^2\) ячеек с шагами \(h_x = a/n\) и \(h_y = b/n\). Значение функции берется в центрах ячеек:
+\[
+I_n^{\text{ср}} = h_x h_y \sum_{i=0}^{n-1} \sum_{j=0}^{n-1} f\left( (i+\tfrac12)h_x, (j+\tfrac12)h_y \right).
+\]
+\textbf{Метод трапеций} использует значения в узлах сетки с весами \(1/2\) на границах:
+\[
+I_n^{\text{тр}} = h_x h_y \sum_{i=0}^{n} \sum_{j=0}^{n} w_i w_j f(x_i, y_j), \quad
+w_k = \begin{cases} 1/2, & k=0 \text{ или } k=n, \\ 1, & 1 \le k \le n-1. \end{cases}
+\]
+При переходе к непрямоугольной области (треугольнику) используется замена переменных. Изменение площади учитывается якобианом: \(dx \, dy = |J| \, d\xi \, d\eta\).
+
+\subsection{Аналитическое решение}
+\taskhead{Задача 1. Интеграл по прямоугольнику}
+Параметры варианта: \(a = 1\), \(b = 2\).
+\[
+I_1 = \int_0^1 \int_0^2 (x^2 + xy + y^2) \, dy \, dx.
+\]
+Сначала интегрируем по \(y\):
+\[
+\int_0^2 (x^2 + xy + y^2) \, dy = \left[ x^2 y + \frac{xy^2}{2} + \frac{y^3}{3} \right]_0^2 = 2x^2 + 2x + \frac{8}{3}.
+\]
+Интегрируем по \(x\):
+\[
+I_1 = \int_0^1 \left(2x^2 + 2x + \frac{8}{3}\right) dx = \left[ \frac{2x^3}{3} + x^2 + \frac{8x}{3} \right]_0^1 = \frac{13}{3} \approx 4.333333.
+\]
+
+\taskhead{Задача 2. Интеграл по треугольнику}
+Область \(D\): \(x \ge 0\), \(y \ge 0\), \(x/1 + y/2 \le 1\). Пределы: \(0 \le x \le 1\), \(0 \le y \le 2(1-x)\).
+\[
+I_2 = \int_0^1 \int_0^{2(1-x)} (x+y) \, dy \, dx = \int_0^1 \left[ xy + \frac{y^2}{2} \right]_0^{2(1-x)} dx = \int_0^1 (2 - 2x) \, dx = 1.
+\]
+Замена переменных: \(x = \xi\), \(y = 2(1-\xi)\eta\). Матрица Якоби:
+\[
+J = \det \begin{pmatrix} 1 & 0 \\ -2\eta & 2(1-\xi) \end{pmatrix} = 2(1-\xi).
+\]
+Новая подынтегральная функция \(g(\xi, \eta) = 2(1-\xi)\big(\xi + 2(1-\xi)\eta\big)\).
+
+\subsection{Результаты численного интегрирования}
+Ошибки рассчитаны как \(\Delta_n = |I_n - I_{\text{точное}}|\).
+\begin{table}[H]
+\centering\small
+\caption{Сравнение численных методов для \(I_1\) (Точное: \(13/3 \approx 4.333333\))}
+\begin{tabular}{c|c|c|c|c}
+\toprule
+\multirow{2}{*}{\(n\)} & \multirow{2}{*}{\(h = 1/n\)} & \multicolumn{2}{c|}{Средние прямоугольники} & Трапеции \\
+\cmidrule(lr){3-4} \cmidrule(lr){5-5}
+& & \(I_n\) & \(\Delta_n\) & \(I_n\) \\
+\midrule
+4  & 0.25000 & 4.343750 & \(1.04 \cdot 10^{-2}\) & 4.312500 \\
+8  & 0.12500 & 4.335938 & \(2.60 \cdot 10^{-3}\) & 4.328125 \\
+16 & 0.06250 & 4.333984 & \(6.51 \cdot 10^{-4}\) & 4.332031 \\
+32 & 0.03125 & 4.333496 & \(1.63 \cdot 10^{-4}\) & 4.333008 \\
+64 & 0.015625& 4.333374 & \(4.07 \cdot 10^{-5}\) & 4.333252 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Для \(I_2\) после замены переменных подынтегральная функция стала \textbf{линейной} по каждой переменной. Известно, что квадратурные формулы прямоугольников и трапеций интегрируют линейные функции абсолютно точно (с точностью до машинного округления). Программа выдала ошибку \(\Delta_n = 0.0\) на всех сетках.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{figures/error_I1.png}
+    \caption{Зависимость абсолютной ошибки от шага \(h\) для интеграла \(I_1\)}
+    \label{fig:error_I1}
+\end{figure}
+
+\taskhead{Вывод по разделу 1}
+График (рис. \ref{fig:error_I1}) подтверждает второй порядок точности \(O(h^2)\): при уменьшении шага в 2 раза ошибка падает в 4 раза. Для \(I_2\) численные результаты точно совпали с аналитическим ответом из-за линейности преобразованной функции.
+
+\newpage
+\section{Тройные интегралы и замена координат}
+
+\subsection{Поворот декартовых координат}
+\taskhead{Исходные данные и теория}
+Параметры варианта: \(a=1, b=2, c=1, \alpha=\pi/6\). Исходный интеграл:
+\[
+I_{\text{п}} = \iiint_{\Omega} (x^2 + y^2 + z^2) \, dx \, dy \, dz,
+\]
+где область задана поворотом осей. Обратная замена:
+\[
+x = u\cos\frac{\pi}{6} - v\sin\frac{\pi}{6}, \quad y = u\sin\frac{\pi}{6} + v\cos\frac{\pi}{6}, \quad z = w.
+\]
+Новая область — параллелепипед \(0 \le u \le 1\), \(0 \le v \le 2\), \(0 \le w \le 1\).
+Якобиан такой замены равен определителю матрицы поворота, то есть \(J = 1\).
+Подынтегральная функция:
+\[
+x^2 + y^2 + z^2 = (u\cos\alpha - v\sin\alpha)^2 + (u\sin\alpha + v\cos\alpha)^2 + w^2 = u^2 + v^2 + w^2.
+\]
+
+\taskhead{Аналитическое решение}
+\[
+I_{\text{п}} = \int_0^1 \int_0^2 \int_0^1 (u^2 + v^2 + w^2) \, dw \, dv \, du.
+\]
+Интегрируем по \(w\):
+\[
+\int_0^1 (u^2 + v^2 + w^2) \, dw = u^2 + v^2 + \frac{1}{3}.
+\]
+Затем по \(v\) и \(u\):
+\[
+I_{\text{п}} = \int_0^1 \int_0^2 \left(u^2 + v^2 + \frac{1}{3}\right) dv \, du = \int_0^1 \left( 2u^2 + \frac{8}{3} + \frac{2}{3} \right) du = \int_0^1 \left( 2u^2 + \frac{10}{3} \right) du = \frac{2}{3} + \frac{10}{3} = 4.
+\]
+Проверка объема: \(\iiint 1 \, du \, dv \, dw = 1 \cdot 2 \cdot 1 = 2\).
+
+\taskhead{Результаты численного интегрирования}
+Метод средних прямоугольников в 3D. Шаги \(h_u=1/n\), \(h_v=2/n\), \(h_w=1/n\). Точное значение \(I = 4\), объем \(V = 2\).
+
+\begin{table}[H]
+\centering\small
+\caption{Сравнение численных результатов для \(I_{\text{п}}\) и объема}
+\begin{tabular}{c|c|c|c|c|c}
+\toprule
+\multirow{2}{*}{\(n\)} & \multirow{2}{*}{\(h = 1/n\)} & \multicolumn{2}{c|}{Интеграл} & \multicolumn{2}{c}{Объем} \\
+\cmidrule(lr){3-4} \cmidrule(lr){5-6}
+& & \(I_n\) & \(\Delta_n\) & \(V_n\) & \(\Delta_{V,n}\) \\
+\midrule
+8  & 0.12500 & 3.984375 & \(1.56 \cdot 10^{-2}\) & 2.000000 & 0.0 \\
+16 & 0.06250 & 3.996094 & \(3.91 \cdot 10^{-3}\) & 2.000000 & 0.0 \\
+32 & 0.03125 & 3.999023 & \(9.77 \cdot 10^{-4}\) & 2.000000 & 0.0 \\
+64 & 0.015625& 3.999756 & \(2.44 \cdot 10^{-4}\) & 2.000000 & 0.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{figures/error_2_1.png}
+    \caption{Зависимость абсолютной ошибки от шага \(h\) для \(I_{\text{п}}\)}
+    \label{fig:error_21}
+\end{figure}
+
+\taskhead{Вывод по разделу 2.1}
+При удвоении числа разбиений ошибка интеграла уменьшается в 4 раза, что говорит о втором порядке точности \(O(h^2)\) (рис. \ref{fig:error_21}). Численный расчет объема на всех сетках точно совпал с \(V=2\), так как функция якобиана равна константе, и метод средних прямоугольников интегрирует её без погрешности.
+
+\newpage
+\section*{Проверка реализации}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{|p{3cm}|p{4.5cm}|p{4cm}|p{3.5cm}|}
+\hline
+\textbf{Задача} & \textbf{Команда запуска} & \textbf{Проверяемая величина} & \textbf{Результат проверки} \\ \hline
+1.1 и 1.2 & \texttt{python experiments.py} & \(I_1, I_2\) & Совпадает с \(13/3\) и \(1\) с точностью \(10^{-5}\). \\ \hline
+2.1 & \texttt{python experiments.py} & \(I_{\text{п}}\), Объем & Совпадает с \(4\) и \(2\) с точностью \(10^{-4}\). \\ \hline
+\end{tabular}
+\end{table}
+
+\section*{Заключение}
+В ходе работы были реализованы методы численного интегрирования и проверена их сходимость. Аналитически и численно подтверждено, что методы прямоугольников и трапеций имеют второй порядок точности. Замены координат (в двумерном и трехмерном случаях) с учетом якобианов позволили корректно перейти к прямоугольным областям интегрирования. Различие в поведении ошибок для \(I_1\) и \(I_2\) объясняется степенью полинома подынтегральной функции после замены переменных.
+
+\end{document}

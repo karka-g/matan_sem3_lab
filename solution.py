@@ -1,10 +1,10 @@
 import numpy as np
 
-# ================= Раздел 1 =================
-
+# Подынтегральная функция для I1
 def f1(x, y):
     return x**2 + x*y + y**2
 
+# Метод средних прямоугольников
 def midpoint_2d(f, a, b, n):
     hx = a / n
     hy = b / n
@@ -16,6 +16,7 @@ def midpoint_2d(f, a, b, n):
             s += f(xi, yj)
     return s * hx * hy
 
+# Метод трапеций
 def trapezoid_2d(f, a, b, n):
     hx = a / n
     hy = b / n
@@ -29,12 +30,14 @@ def trapezoid_2d(f, a, b, n):
             s += wi * wj * f(xi, yj)
     return s * hx * hy
 
+# Функция для треугольника с учетом якобиана J = 2(1-xi)
 def g_triangle(xi, eta, a, b):
     x = a * xi
     y = b * (1 - xi) * eta
     J = a * b * (1 - xi)
     return (x + y) * J
 
+# Средние прямоугольники для треугольника (единичный квадрат)
 def midpoint_triangle(a, b, n):
     h = 1.0 / n
     s = 0.0
@@ -45,6 +48,7 @@ def midpoint_triangle(a, b, n):
             s += g_triangle(xi, eta, a, b)
     return s * h * h
 
+# Трапеции для треугольника (единичный квадрат)
 def trapezoid_triangle(a, b, n):
     h = 1.0 / n
     s = 0.0
