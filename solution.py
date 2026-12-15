@@ -54,3 +54,90 @@ def midpoint_3d(f, a, b, c, n):
             for k in range(n):
                 s += f((i + 0.5) * h1, (j + 0.5) * h2, (k + 0.5) * h3)
     return s * h1 * h2 * h3
+
+# --- Раздел 2.2 ---
+
+def g_cyl(r, theta, z):
+    return (1 + r**2 + z) * r
+
+
+def midpoint_cyl(R, H, n):
+    hr = R / n
+    htheta = np.pi / n
+    hz = H / n
+
+    s = 0.0
+
+    for i in range(n):
+        r = (i + 0.5) * hr
+
+        for j in range(n):
+            theta = (j + 0.5) * htheta
+
+            for k in range(n):
+                z = (k + 0.5) * hz
+
+                s += g_cyl(r, theta, z)
+
+    return s * hr * htheta * hz
+
+
+def midpoint_cyl_volume(R, H, n):
+    hr = R / n
+    htheta = np.pi / n
+    hz = H / n
+
+    s = 0.0
+
+    for i in range(n):
+        r = (i + 0.5) * hr
+
+        for j in range(n):
+            for k in range(n):
+                s += r
+
+    return s * hr * htheta * hz
+
+
+# --- Раздел 2.3 ---
+
+def g_sph(r, theta, phi):
+    return r**4 * np.cos(phi)**2 * np.sin(phi)
+
+
+def midpoint_sph(R, n):
+    hr = R / n
+    htheta = 2 * np.pi / n
+    hphi = (np.pi / 2) / n
+
+    s = 0.0
+
+    for i in range(n):
+        r = (i + 0.5) * hr
+
+        for j in range(n):
+            theta = (j + 0.5) * htheta
+
+            for k in range(n):
+                phi = (k + 0.5) * hphi
+                s += g_sph(r, theta, phi)
+
+    return s * hr * htheta * hphi
+
+
+def midpoint_sph_volume(R, n):
+    hr = R / n
+    htheta = 2 * np.pi / n
+    hphi = (np.pi / 2) / n
+
+    s = 0.0
+
+    for i in range(n):
+        r = (i + 0.5) * hr
+
+        for j in range(n):
+            for k in range(n):
+                phi = (k + 0.5) * hphi
+                s += r**2 * np.sin(phi)
+
+    return s * hr * htheta * hphi
