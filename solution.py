@@ -141,3 +141,40 @@ def midpoint_sph_volume(R, n):
                 s += r**2 * np.sin(phi)
 
     return s * hr * htheta * hphi
+
+# Раздел 3.5
+
+def partial(f, x, i, h, central=True):
+    e = np.zeros(len(x))
+    e[i] = h
+    if central:
+        return (f(x + e) - f(x - e)) / (2 * h)
+    return (f(x + e) - f(x)) / h
+
+
+def gradient(f, x, h=1e-5, central=True):
+    return np.array([partial(f, x, i, h, central) for i in range(len(x))])
+
+
+def simulate_euler(lam, mu, u0, k, q0, c0, dt, duration):
+    t = np.arange(round(duration / dt) + 1) * dt
+    q, c = np.zeros(len(t)), np.zeros(len(t))
+    q[0], c[0] = q0, c0
+    for i in range(len(t) - 1):
+        u = q[i] / (1 + q[i])
+        q[i+1] = q[i] + dt * (lam - mu*c[i]*u)
+        c[i+1] = c[i] + dt * k*c[i]*(u/u0 - 1)
+    return t, q, c
+
+
+def gradient_descent(f, start, eta, decreasing=False):
+    x = np.array(start, dtype=float)
+    path = [x.copy()]
+    for n in range(5000):
+        g = gradient(f, x)
+        if np.linalg.norm(g) < 1e-7:
+            break
+        step = eta / (1 + 0.01*n) if decreasing else eta
+        x = x - step*g
+        path.append(x.copy())
+    return np.array(path)
